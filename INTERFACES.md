@@ -1,4 +1,3 @@
-[INTERFACES (1).md](https://github.com/user-attachments/files/36715401/INTERFACES.1.md)
 # INTERFACES.md: the Saathi contract
 
 > **Status:** DRAFT. Becomes binding when both chir and Friend tick the Day-1 checklist at the bottom.

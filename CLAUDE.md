@@ -1,4 +1,3 @@
-[CLAUDE (1).md](https://github.com/user-attachments/files/36715557/CLAUDE.1.md)
 # CLAUDE.md: instructions for Claude Code (chir)
 
 > AGENTS.md has the same rules for Codex. Keep both files identical below this note; change them together in one PR.

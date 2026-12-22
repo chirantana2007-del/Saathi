@@ -1,4 +1,3 @@
-[AGENTS (1).md](https://github.com/user-attachments/files/36715581/AGENTS.1.md)
 # AGENTS.md: instructions for Codex (Friend)
 
 > CLAUDE.md has the same rules for Claude Code. Keep both files identical below this note; change them together in one PR.

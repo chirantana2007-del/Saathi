@@ -1,0 +1,22 @@
+{
+  "name": "saathi",
+  "version": "0.1.0",
+  "description": "Saathi: a warm voice companion for elders living alone (Twilio Voice AI Hackathon, Track 2)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "sim": "node --env-file-if-exists=.env scripts/relay-sim.js",
+    "call-me": "node --env-file-if-exists=.env scripts/call-me.js",
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "express": "^5.3.0",
+    "twilio": "^6.4.0",
+    "ws": "^8.23.2"
+  }
+}
