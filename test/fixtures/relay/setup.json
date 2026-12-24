@@ -1,0 +1,11 @@
+{
+  "type": "setup",
+  "sessionId": "VXdemo",
+  "callSid": "CAdemo",
+  "from": "+919876543210",
+  "to": "+12025550103",
+  "direction": "inbound",
+  "customParameters": {
+    "direction": "inbound"
+  }
+}
