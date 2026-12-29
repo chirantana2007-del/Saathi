@@ -4,6 +4,7 @@
 //   1. normal HTTP webhooks (Express): /voice/incoming etc. -> return TwiML
 //   2. the Conversation Relay WebSocket at /voice/relay (the live call)
 import http from 'node:http';
+import { startDailySms } from './jobs/dailySms.js';
 import { pathToFileURL } from 'node:url';
 import express from 'express';
 import { WebSocketServer } from 'ws';
@@ -44,6 +45,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   const port = Number(process.env.PORT || 8080);
   createServer().listen(port, () => {
+    startDailySms();
     log.info(`listening on http://localhost:${port}`);
     log.info(`Twilio webhook should be https://${process.env.PUBLIC_HOST || '<PUBLIC_HOST>'}/voice/incoming`);
   });

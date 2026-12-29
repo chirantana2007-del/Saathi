@@ -107,3 +107,18 @@ CREATE TABLE IF NOT EXISTS letters (                       -- weekly Memory Lett
   body          TEXT NOT NULL,
   sent_at       TEXT
 );
+
+CREATE TABLE IF NOT EXISTS daily_sms (
+  contact_id TEXT NOT NULL REFERENCES family_contacts(id) ON DELETE CASCADE,
+  local_date TEXT NOT NULL,
+  status TEXT NOT NULL,
+  message_sid TEXT,
+  PRIMARY KEY (contact_id, local_date)
+);
+
+-- A replacement phone number needs its own verification.
+CREATE TRIGGER IF NOT EXISTS family_phone_changed
+AFTER UPDATE OF phone ON family_contacts WHEN OLD.phone <> NEW.phone
+BEGIN
+  UPDATE family_contacts SET verified_at=NULL WHERE id=NEW.id;
+END;
