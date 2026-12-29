@@ -11,6 +11,7 @@ import { withTimeout } from '../shared/withTimeout.js';
 import { CallSession } from './session.js';
 import { streamReply } from './llm.js';
 import { buildSystemPrompt } from './persona.js';
+import { redactSensitive } from './redact.js';
 import { memory } from './memory.js';
 
 const log = makeLogger('voice');
@@ -19,6 +20,9 @@ export function handleRelayConnection(ws, { streamReplyImpl = streamReply } = {}
   let session = null;
   let ready = null; // resolves once setup has loaded memory
   let callSid = null;
+  let mem;
+  let activeTurn;
+  const languages = new Set();
 
   const send = (msg) => {
     if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
@@ -29,7 +33,7 @@ export function handleRelayConnection(ws, { streamReplyImpl = streamReply } = {}
     const params = msg.customParameters || {};
     log.info('setup', { callSid, direction: params.direction, from: maskPhone(msg.from) });
 
-    const mem = await memory();
+    mem = await memory();
     // Contract timeouts (INTERFACES.md section 9): never keep the caller waiting.
     let elderId = params.elderId;
     if (!elderId && params.direction !== 'outbound-checkin') {
@@ -38,6 +42,7 @@ export function handleRelayConnection(ws, { streamReplyImpl = streamReply } = {}
     }
     const context = elderId ? await withTimeout(mem.getCallContext(elderId), 500, null) : null;
 
+    await withTimeout(mem.startCall({ callSid, elderId: context?.elder.id, direction: params.direction || 'inbound' }), 300, null);
     session = new CallSession({
       callSid,
       send,
@@ -54,7 +59,7 @@ export function handleRelayConnection(ws, { streamReplyImpl = streamReply } = {}
       return log.warn('non-JSON message ignored');
     }
     // Learning aid: print every message in development so you can read them.
-    if (process.env.NODE_ENV !== 'production') log.info(`<- ${msg.type}`, msg);
+    if (process.env.NODE_ENV !== 'production') log.info(`<- ${msg.type}`, { callSid });
 
     try {
       switch (msg.type) {
@@ -65,13 +70,15 @@ export function handleRelayConnection(ws, { streamReplyImpl = streamReply } = {}
         case 'prompt':
           await ready;
           if (msg.last === false) break; // partial prompt (only if partialPrompts is on)
-          // TODO Phase 1 (S1): run msg.voicePrompt through redactSensitive() first.
-          await session.handlePrompt(msg.voicePrompt);
+
+          if (msg.lang) languages.add(msg.lang);
+          activeTurn = session.handlePrompt(redactSensitive(msg.voicePrompt));
+          await activeTurn;
           break;
         case 'interrupt':
           await ready;
           log.info('interrupt', { callSid, heardMs: msg.durationUntilInterruptMs });
-          session.handleInterrupt(msg.utteranceUntilInterrupt);
+          session.handleInterrupt(redactSensitive(msg.utteranceUntilInterrupt));
           break;
         case 'dtmf':
           log.info('dtmf', { callSid, digit: msg.digit });
@@ -88,10 +95,14 @@ export function handleRelayConnection(ws, { streamReplyImpl = streamReply } = {}
     }
   });
 
-  ws.on('close', () => {
+  ws.on('close', async () => {
+    await ready?.catch(() => {});
     log.info('ws closed', { callSid });
     session?.close();
-    // TODO Phase 1: endCall({ callSid, status, transcript, languages }) via memory().
+    try {
+      await activeTurn;
+      if (session) await mem.endCall({ callSid, status: 'completed', transcript: session.history, languages: [...languages] });
+    } catch { log.warn('call finalization failed', { callSid }); }
   });
 }
 
