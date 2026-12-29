@@ -29,6 +29,8 @@ export function buildSystemPrompt({ context, welcomeGreeting } = {}) {
     const e = context.elder;
     parts.push(`\nYou are talking with ${e.preferredName || e.name}.`);
     if (e.profileNotes) parts.push(`About them: ${e.profileNotes}`);
+    if (context.medsDueToday?.length)
+      parts.push("Scheduled doses (internal IDs for logging only): " + JSON.stringify(context.medsDueToday));
     if (context.facts?.length) parts.push(`Things you remember:\n${context.facts.map((f) => `- ${f.fact}`).join('\n')}`);
     if (context.recentSummaries?.length)
       parts.push(`Recent calls:\n${context.recentSummaries.map((s) => `- ${s.date}: ${s.summary}`).join('\n')}`);

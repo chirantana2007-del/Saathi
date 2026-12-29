@@ -12,6 +12,7 @@ import { CallSession } from './session.js';
 import { streamReply } from './llm.js';
 import { buildSystemPrompt } from './persona.js';
 import { redactSensitive } from './redact.js';
+import { bindVoiceTools } from './tools.js';
 import { memory } from './memory.js';
 
 const log = makeLogger('voice');
@@ -42,11 +43,12 @@ export function handleRelayConnection(ws, { streamReplyImpl = streamReply } = {}
     }
     const context = elderId ? await withTimeout(mem.getCallContext(elderId), 500, null) : null;
 
-    await withTimeout(mem.startCall({ callSid, elderId: context?.elder.id, direction: params.direction || 'inbound' }), 300, null);
+    const call = await withTimeout(mem.startCall({ callSid, elderId: context?.elder.id, direction: params.direction || 'inbound' }), 300, null);
+    const executeTool = context && call ? bindVoiceTools(mem, context, callSid) : undefined;
     session = new CallSession({
       callSid,
       send,
-      streamReply: streamReplyImpl,
+      streamReply: args => streamReplyImpl({ ...args, executeTool }),
       systemPrompt: buildSystemPrompt({ context, welcomeGreeting: params.welcomeGreeting }),
     });
   }

@@ -64,7 +64,9 @@ export async function endCall({callSid,status,transcript,languages}) {
 }
 function callFor(elderId,callSid) {
   if (!callSid) return null;
-  return one('SELECT id FROM calls WHERE call_sid=? AND elder_id=?',callSid,elderId)?.id??null;
+  const call = one('SELECT id FROM calls WHERE call_sid=? AND elder_id=?',callSid,elderId);
+  if (!call) throw new Error('Call does not belong to elder');
+  return call.id;
 }
 export async function logMedicine({elderId,medicationId,slot,status,callSid}) {
   const med=one('SELECT times,timezone FROM medications JOIN elders ON elders.id=elder_id WHERE medications.id=? AND elder_id=? AND active=1',medicationId,elderId);
