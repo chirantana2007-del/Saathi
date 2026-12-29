@@ -122,3 +122,10 @@ AFTER UPDATE OF phone ON family_contacts WHEN OLD.phone <> NEW.phone
 BEGIN
   UPDATE family_contacts SET verified_at=NULL WHERE id=NEW.id;
 END;
+
+CREATE TABLE IF NOT EXISTS daily_checkins (
+  elder_id TEXT NOT NULL REFERENCES elders(id) ON DELETE CASCADE,
+  local_date TEXT NOT NULL,
+  call_id TEXT NOT NULL UNIQUE REFERENCES calls(id) ON DELETE CASCADE,
+  PRIMARY KEY(elder_id,local_date)
+);
