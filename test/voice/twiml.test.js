@@ -12,3 +12,10 @@ test('buildRelayTwiml points Relay at our wss URL with parameters', () => {
   assert.match(xml, /<Parameter name="elderId" value="eld_1"\/>/);
   assert.doesNotMatch(xml, /intelligenceService/);
 });
+
+test('Relay speaks the supplied named greeting or the default when omitted', () => {
+  process.env.PUBLIC_HOST = 'example.test';
+  const named = buildRelayTwiml({ welcomeGreeting: 'Namaste Kamala ji!' });
+  assert.match(named, /welcomeGreeting="Namaste Kamala ji!"/);
+  assert.match(buildRelayTwiml(), /welcomeGreeting="Namaste! This is Saathi/);
+});

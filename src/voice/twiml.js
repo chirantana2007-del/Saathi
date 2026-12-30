@@ -11,7 +11,7 @@ const DEFAULT_GREETING =
 
 /**
  * INTERFACES.md section 5. Jobs (Friend) uses this for outbound check-ins too.
- * `welcomeGreeting` is optional (proposed addition to the contract): lets us
+ * `welcomeGreeting` is optional: lets us
  * greet a known elder by name without waiting for the LLM.
  */
 export function buildRelayTwiml({ elderId, direction = 'inbound', lang = 'en-IN', welcomeGreeting } = {}) {
