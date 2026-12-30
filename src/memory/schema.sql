@@ -129,3 +129,15 @@ CREATE TABLE IF NOT EXISTS daily_checkins (
   call_id TEXT NOT NULL UNIQUE REFERENCES calls(id) ON DELETE CASCADE,
   PRIMARY KEY(elder_id,local_date)
 );
+
+CREATE TABLE IF NOT EXISTS checkin_retries (
+  first_call_id TEXT NOT NULL REFERENCES calls(id) ON DELETE CASCADE,
+  attempt INTEGER NOT NULL CHECK(attempt IN (2,3)),
+  call_id TEXT NOT NULL UNIQUE REFERENCES calls(id) ON DELETE CASCADE,
+  PRIMARY KEY(first_call_id,attempt)
+);
+CREATE TABLE IF NOT EXISTS missed_checkin_sms (
+  call_id TEXT PRIMARY KEY REFERENCES calls(id) ON DELETE CASCADE,
+  status TEXT NOT NULL,
+  message_sid TEXT
+);

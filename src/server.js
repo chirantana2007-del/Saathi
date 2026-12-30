@@ -4,6 +4,7 @@
 //   1. normal HTTP webhooks (Express): /voice/incoming etc. -> return TwiML
 //   2. the Conversation Relay WebSocket at /voice/relay (the live call)
 import http from 'node:http';
+import { startMemoryMaintenance } from './memory/index.js';
 import { startCheckins } from './jobs/checkin.js';
 import { startDailySms } from './jobs/dailySms.js';
 import { pathToFileURL } from 'node:url';
@@ -48,6 +49,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   createServer().listen(port, () => {
     startDailySms();
     startCheckins();
+    if (process.env.USE_MOCK_MEMORY !== 'true') startMemoryMaintenance();
     log.info(`listening on http://localhost:${port}`);
     log.info(`Twilio webhook should be https://${process.env.PUBLIC_HOST || '<PUBLIC_HOST>'}/voice/incoming`);
   });

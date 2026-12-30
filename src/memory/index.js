@@ -9,6 +9,7 @@ function database() {
   if (!db) { db = openDatabase(); wake = summaryQueue(db); }
   return db;
 }
+export function startMemoryMaintenance() { database(); }
 const now = () => new Date().toISOString();
 const one = (sql,...args) => database().prepare(sql).get(...args);
 const all = (sql,...args) => database().prepare(sql).all(...args);

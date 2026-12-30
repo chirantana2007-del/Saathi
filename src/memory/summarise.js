@@ -37,18 +37,22 @@ export async function processSummary(db, callId, generate = generateSummary) {
   })();
 }
 
+export async function drainSummaries(db, now = Date.now(), generate = generateSummary) {
+  const cutoff = new Date(now-7*86400000).toISOString();
+  db.prepare('UPDATE calls SET transcript=NULL WHERE ended_at<=? AND transcript IS NOT NULL').run(cutoff);
+  for (const {id} of db.prepare('SELECT id FROM calls WHERE transcript IS NOT NULL AND ended_at IS NOT NULL ORDER BY ended_at').all()) {
+    try { await processSummary(db,id,generate); }
+    catch { console.warn('[memory] summary pending for retry',id); }
+  }
+}
+
 export function summaryQueue(db) {
   let running = false;
   async function drain() {
     if (running) return;
     running = true;
     try {
-      const cutoff = new Date(Date.now()-7*86400000).toISOString();
-      db.prepare('UPDATE calls SET transcript=NULL WHERE ended_at<=? AND transcript IS NOT NULL').run(cutoff);
-      for (const {id} of db.prepare('SELECT id FROM calls WHERE transcript IS NOT NULL AND ended_at IS NOT NULL ORDER BY ended_at').all()) {
-        try { await processSummary(db,id); }
-        catch { console.warn('[memory] summary pending for retry',id); }
-      }
+      await drainSummaries(db);
     } finally { running = false; }
   }
   function wake() { setImmediate(() => drain().catch(() => console.warn('[memory] summary queue unavailable'))); }

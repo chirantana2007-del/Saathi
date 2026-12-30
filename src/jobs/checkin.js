@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import twilio from 'twilio';
+import { runRetries, sendMissedAlerts } from './checkinRetries.js';
 import { openDatabase } from '../memory/db.js';
 
 const terminal = new Set(['completed','busy','failed','canceled','no-answer','voicemail']);
@@ -15,7 +16,7 @@ function localClock(date, timeZone) {
 
 // The daily claim exists before Twilio sees the request, including when an
 // HTTP callback arrives before calls.create resolves or the response is lost.
-export async function runCheckins(db, dial, {host,from}, now = new Date()) {
+export async function runCheckins(db, dial, {host,from,sendSms}, now = new Date()) {
   const elders = db.prepare('SELECT id,phone,timezone,checkin_time FROM elders WHERE checkin_time IS NOT NULL').all();
   for (const elder of elders) {
     const local = localClock(now,elder.timezone);
@@ -29,9 +30,15 @@ export async function runCheckins(db, dial, {host,from}, now = new Date()) {
       return true;
     }).immediate();
     if (!claimed) continue;
+    await dialAttempt(id,elder.phone);
+  }
+  await runRetries(db,now,dialAttempt);
+  if (sendSms) await sendMissedAlerts(db,now,sendSms);
+
+  async function dialAttempt(id,phone) {
     const hook = path => 'https://'+host+'/voice/'+path+'?checkin='+id;
     try {
-      const call = await dial({to:elder.phone,from,url:hook('checkin-answer'),method:'POST',
+      const call = await dial({to:phone,from,url:hook('checkin-answer'),method:'POST',
         statusCallback:hook('call-status'),statusCallbackMethod:'POST',
         statusCallbackEvent:['initiated','ringing','answered','completed'],
         machineDetection:'DetectMessageEnd',asyncAmd:'true',asyncAmdStatusCallback:hook('amd'),
@@ -49,7 +56,7 @@ export async function runCheckins(db, dial, {host,from}, now = new Date()) {
 function bindCall(db,id,sid) {
   if (typeof id!=='string' || typeof sid!=='string' || !sid) return null;
   return db.prepare(`UPDATE calls SET call_sid=? WHERE id=? AND (call_sid IS NULL OR call_sid=?)
-    AND EXISTS(SELECT 1 FROM daily_checkins WHERE call_id=calls.id) RETURNING *`).get(sid,id,sid);
+    AND (EXISTS(SELECT 1 FROM daily_checkins WHERE call_id=calls.id) OR EXISTS(SELECT 1 FROM checkin_retries WHERE call_id=calls.id)) RETURNING *`).get(sid,id,sid);
 }
 
 export function checkinCallback(db, kind, id, body) {
@@ -101,7 +108,8 @@ export function startCheckins() {
     let db;
     try {
       db=openDatabase();
-      await runCheckins(db,opts=>client.calls.create(opts),{host,from});
+      await runCheckins(db,opts=>client.calls.create(opts),{host,from,
+        sendSms:msg=>client.messages.create({...msg,from})});
     } catch { console.warn('[jobs] check-in scheduler unavailable'); }
     finally { db?.close(); running=false; }
   }
