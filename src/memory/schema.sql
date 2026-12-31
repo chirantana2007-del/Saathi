@@ -141,3 +141,5 @@ CREATE TABLE IF NOT EXISTS missed_checkin_sms (
   status TEXT NOT NULL,
   message_sid TEXT
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS one_letter_per_elder_week ON letters(elder_id,week_start);

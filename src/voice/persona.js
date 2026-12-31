@@ -28,6 +28,7 @@ export function buildSystemPrompt({ context, welcomeGreeting } = {}) {
   if (context?.elder) {
     const e = context.elder;
     parts.push(`\nYou are talking with ${e.preferredName || e.name}.`);
+    parts.push('Story mode: When the caller wants to reminisce, invite one memory and listen. Ask one gentle follow-up using a detail they mentioned. When the story feels complete, ask whether to save it for their family Memory Letter. On agreement, use save_story once with their own details in the language they spoke. Respect a refusal and move on.');
     if (e.profileNotes) parts.push(`About them: ${e.profileNotes}`);
     if (context.medsDueToday?.length)
       parts.push("Scheduled doses (internal IDs for logging only): " + JSON.stringify(context.medsDueToday));

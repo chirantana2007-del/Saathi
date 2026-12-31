@@ -6,6 +6,7 @@
 import http from 'node:http';
 import { startMemoryMaintenance } from './memory/index.js';
 import { startCheckins } from './jobs/checkin.js';
+import { startMemoryLetters } from './jobs/memoryLetter.js';
 import { startDailySms } from './jobs/dailySms.js';
 import { pathToFileURL } from 'node:url';
 import express from 'express';
@@ -49,7 +50,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   createServer().listen(port, () => {
     startDailySms();
     startCheckins();
-    if (process.env.USE_MOCK_MEMORY !== 'true') startMemoryMaintenance();
+    if (process.env.USE_MOCK_MEMORY !== 'true') {
+      startMemoryMaintenance();
+      startMemoryLetters();
+    }
     log.info(`listening on http://localhost:${port}`);
     log.info(`Twilio webhook should be https://${process.env.PUBLIC_HOST || '<PUBLIC_HOST>'}/voice/incoming`);
   });

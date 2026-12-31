@@ -13,7 +13,7 @@ export const voiceTools = [
   tool('log_medicine', 'Record a scheduled dose only when the caller confirms taking or skipping it. Ask if the dose is ambiguous.',
     { medication_id: text(100), slot: text(5), status: choice('taken', 'skipped') }),
   tool('log_mood', 'Record the mood the caller has expressed.', { mood: choice('happy', 'ok', 'low', 'distressed') }),
-  tool('save_story', 'Save a personal story shared by the caller, in its original language.',
+  tool('save_story', 'Save a personal story in its original language after the caller agrees to include it in the family Memory Letter.',
     { text: text(4000), lang: choice('en-IN','hi-IN','kn-IN') }),
   tool('escalate', 'Record an open alert when the caller reports danger or distress. This tool records the concern only; never claim anyone has been called or notified.',
     { type: choice('danger_word','distress_mood'), detail: text(500) }),
