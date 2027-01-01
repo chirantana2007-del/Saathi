@@ -80,7 +80,7 @@ CREATE TABLE family_contacts (
   priority      INTEGER NOT NULL DEFAULT 1,  -- 1 = call first in emergency
   gets_daily_sms     INTEGER NOT NULL DEFAULT 1,
   gets_memory_letter INTEGER NOT NULL DEFAULT 0,
-  letter_channel     TEXT DEFAULT 'sms'       -- 'sms' | 'whatsapp'
+  letter_channel     TEXT DEFAULT 'sms',      -- 'sms' | 'whatsapp'
   verified_at        TEXT                       -- set when they reply YES to the confirm SMS; no letters/SMS before this
 );
 
@@ -257,8 +257,10 @@ logMedicine({ elderId: "eld_7f3a", medicationId: "med_2", slot: "08:00", status:
 Only one: the TwiML that starts a Relay session for an outbound call.
 ```js
 // src/voice/twiml.js
-buildRelayTwiml({ elderId, direction, lang }): string   // returns the <Response><Connect><ConversationRelay ...> XML
+buildRelayTwiml({ elderId, direction, lang, welcomeGreeting? }): string   // returns the <Response><Connect><ConversationRelay ...> XML
 ```
+The optional string `welcomeGreeting` sets the spoken greeting. Omitting it uses the default Saathi greeting.
+
 Jobs calls `client.calls.create({ url: \`https://${PUBLIC_HOST}/voice/outbound-twiml?elderId=...\` , ... })`; that route (owned by chir) uses `buildRelayTwiml`.
 
 ---
@@ -406,10 +408,10 @@ Contract test (both own it): `test/contract.test.js` runs the same assertions ag
 
 ## 12. Decide together on Day 1 (tick each, 45 minutes)
 
-- [ ] Storage: SQLite + host with a volume (or Postgres if no volume). Host chosen: ______
+- [x] Storage: SQLite on a Railway persistent volume. Mount the volume at /data and set DATABASE_PATH=/data/saathi.db.
 - [ ] Conventions in section 3 accepted (E.164, prefixed ids, UTC + elder timezone, BCP-47 langs, camelCase/snake_case)
 - [ ] Schema v1 accepted; any changes written into section 4
-- [ ] Function names and example shapes in section 5 accepted
+- [x] Function names and example shapes in section 5 accepted
 - [ ] Memory budget: 12 facts + 3 summaries + today's meds (~800 tokens)
 - [ ] Env var names in section 7 copied into `.env.example`
 - [ ] Webhook paths and owners in section 8 accepted
@@ -417,5 +419,5 @@ Contract test (both own it): `test/contract.test.js` runs the same assertions ag
 - [ ] Friend sends `mock.js` + fixtures to chir by: Thu 24 Dec
 - [ ] Security rules in section 10 accepted (redact first, no phones in prompts, signature checks, encrypted columns, 7-day transcript purge)
 - [ ] Contract changes = separate PR opened by chir, merged only after both agree in writing
-- [ ] Daily 10-minute sync time: ______ (IST)
-- [ ] How Friend sends code: patch file or zip, on ______ (WhatsApp / Drive), with explain-back lines
+- [x] Daily sync: 9:00–9:10 PM IST.
+- [x] Friend sends a zip on Google Drive with a few lines explaining the changes.

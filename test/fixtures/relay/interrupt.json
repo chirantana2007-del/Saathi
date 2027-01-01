@@ -1,0 +1,5 @@
+{
+  "type": "interrupt",
+  "utteranceUntilInterrupt": "Tell me",
+  "durationUntilInterruptMs": 500
+}

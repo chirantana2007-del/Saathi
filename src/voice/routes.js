@@ -2,6 +2,8 @@
 //
 // HTTP webhooks Twilio calls (INTERFACES.md section 8). Each returns TwiML.
 import express from 'express';
+import { openDatabase } from '../memory/db.js';
+import { checkinCallback, answerCheckin } from '../jobs/checkin.js';
 import { twilioWebhook } from '../shared/twilioAuth.js';
 import { withTimeout } from '../shared/withTimeout.js';
 import { makeLogger } from '../shared/logger.js';
@@ -12,6 +14,18 @@ const log = makeLogger('voice');
 export const voiceRouter = express.Router();
 
 voiceRouter.use(express.urlencoded({ extended: false }), twilioWebhook());
+
+for (const kind of ['call-status','amd','checkin-answer']) {
+  voiceRouter.post('/'+kind,(req,res)=>{
+    const db=openDatabase();
+    try {
+      const call=checkinCallback(db,kind,req.query.checkin,req.body);
+      if (!call) return res.sendStatus(404);
+      if (kind==='checkin-answer') return res.type('text/xml').send(answerCheckin(call));
+      res.sendStatus(204);
+    } finally { db.close(); }
+  });
+}
 
 // The number's "A call comes in" webhook.
 voiceRouter.post('/incoming', async (req, res) => {
