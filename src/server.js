@@ -4,6 +4,7 @@
 //   1. normal HTTP webhooks (Express): /voice/incoming etc. -> return TwiML
 //   2. the Conversation Relay WebSocket at /voice/relay (the live call)
 import http from 'node:http';
+import { dashboard } from '../dashboard/index.js';
 import { startMemoryMaintenance } from './memory/index.js';
 import { startCheckins } from './jobs/checkin.js';
 import { letterCallbacks } from './jobs/letterDelivery.js';
@@ -22,6 +23,7 @@ const log = makeLogger('server');
 export function createServer() {
   const app = express();
   app.get('/health', (_req, res) => res.json({ ok: true })); // Friend adds db: true later
+  app.use('/dashboard', dashboard);
   app.use('/voice', voiceRouter);
   app.use('/sms', letterCallbacks);
 

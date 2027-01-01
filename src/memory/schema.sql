@@ -154,3 +154,14 @@ CREATE TABLE IF NOT EXISTS letter_deliveries (
   message_sid TEXT,
   PRIMARY KEY(letter_id,contact_id,part)
 );
+
+CREATE TABLE IF NOT EXISTS family_accounts (
+  login TEXT PRIMARY KEY,
+  elder_id TEXT NOT NULL UNIQUE REFERENCES elders(id) ON DELETE CASCADE,
+  password_hash TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS family_sessions (
+  token_hash TEXT PRIMARY KEY,
+  login TEXT NOT NULL REFERENCES family_accounts(login) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+);
