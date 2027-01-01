@@ -34,6 +34,11 @@ export function handleRelayConnection(ws, { streamReplyImpl = streamReply } = {}
     const params = msg.customParameters || {};
     log.info('setup', { callSid, direction: params.direction, from: maskPhone(msg.from) });
 
+    if (params.direction === 'judge-demo') {
+      const context = {elder:{name:'Kamala',preferredName:'Kamala ji',profileNotes:'Fictional demo elder who enjoys gardening.'}};
+      session = new CallSession({callSid,send,streamReply:streamReplyImpl,systemPrompt:buildSystemPrompt({context,welcomeGreeting:params.welcomeGreeting})});
+      return;
+    }
     mem = await memory();
     // Contract timeouts (INTERFACES.md section 9): never keep the caller waiting.
     let elderId = params.elderId;
@@ -103,7 +108,7 @@ export function handleRelayConnection(ws, { streamReplyImpl = streamReply } = {}
     session?.close();
     try {
       await activeTurn;
-      if (session) await mem.endCall({ callSid, status: 'completed', transcript: session.history, languages: [...languages] });
+      if (session && mem) await mem.endCall({ callSid, status: 'completed', transcript: session.history, languages: [...languages] });
     } catch { log.warn('call finalization failed', { callSid }); }
   });
 }

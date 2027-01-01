@@ -165,3 +165,12 @@ CREATE TABLE IF NOT EXISTS family_sessions (
   login TEXT NOT NULL REFERENCES family_accounts(login) ON DELETE CASCADE,
   expires_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS judge_attempts (
+  token TEXT PRIMARY KEY,
+  phone TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  verify_sid TEXT,
+  checks INTEGER NOT NULL DEFAULT 0,
+  called_at INTEGER
+);

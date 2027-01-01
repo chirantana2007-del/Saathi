@@ -1,4 +1,5 @@
 import express from 'express';
+import { judgeRouter } from './trigger.js';
 import { rateLimit } from 'express-rate-limit';
 import { openDatabase } from '../src/memory/db.js';
 import { currentElder, signIn, signOut } from './auth.js';
@@ -13,7 +14,7 @@ function page(title,content,logout=false) {
 function login(error=false) {
   return page('Family sign-in','<section class="login"><h2>Family sign-in</h2>'+
     (error?'<p class="error" role="alert">Check your username and password.</p>':'')+
-    '<form method="post" action="/dashboard/login"><label for="username">Username</label><input id="username" name="username" required autocomplete="username"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"><button>Sign in</button></form></section>');
+    '<form method="post" action="/dashboard/login"><label for="username">Username</label><input id="username" name="username" required autocomplete="username"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"><button>Sign in</button></form><p><a href="/dashboard/judge/">Try the judge demo</a></p></section>');
 }
 function section(title, entries, empty) {
   const list=entries.map(([label,detail])=>'<li>'+escape(label)+'<small>'+escape(detail)+'</small></li>').join('');
@@ -40,6 +41,7 @@ dashboard.use((_req,res,next)=>{
   next();
 });
 dashboard.use(express.urlencoded({extended:false,limit:'4kb'}));
+dashboard.use('/judge',judgeRouter(page));
 dashboard.get('/login',(_req,res)=>res.send(login()));
 dashboard.post('/login',rateLimit({windowMs:600000,limit:20,skipSuccessfulRequests:true}),async(req,res)=>{
   const db=openDatabase();
