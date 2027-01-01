@@ -143,3 +143,14 @@ CREATE TABLE IF NOT EXISTS missed_checkin_sms (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS one_letter_per_elder_week ON letters(elder_id,week_start);
+
+CREATE TABLE IF NOT EXISTS letter_deliveries (
+  letter_id TEXT NOT NULL REFERENCES letters(id) ON DELETE CASCADE,
+  contact_id TEXT NOT NULL REFERENCES family_contacts(id) ON DELETE CASCADE,
+  part INTEGER NOT NULL,
+  channel TEXT NOT NULL,
+  token TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL,
+  message_sid TEXT,
+  PRIMARY KEY(letter_id,contact_id,part)
+);

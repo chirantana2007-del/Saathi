@@ -1,3 +1,4 @@
+import { letterTransport } from './letterDelivery.js';
 import { randomUUID } from 'node:crypto';
 import { openDatabase } from '../memory/db.js';
 import { encryptField, decryptField } from '../memory/crypto.js';
@@ -43,13 +44,18 @@ export function generateWeeklyLetters(db, now=new Date()) {
 }
 
 export function startMemoryLetters() {
-  function tick() {
+  const deliver = letterTransport();
+  let running = false;
+  async function tick() {
+    if (running) return;
+    running = true;
     let db;
     try {
       db = openDatabase();
       generateWeeklyLetters(db);
+      if (deliver) await deliver(db);
     } catch { console.warn('[jobs] Memory Letter job unavailable'); }
-    finally { db?.close(); }
+    finally { db?.close(); running=false; }
   }
   tick();
   setInterval(tick, 60*60000).unref();

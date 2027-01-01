@@ -6,6 +6,7 @@
 import http from 'node:http';
 import { startMemoryMaintenance } from './memory/index.js';
 import { startCheckins } from './jobs/checkin.js';
+import { letterCallbacks } from './jobs/letterDelivery.js';
 import { startMemoryLetters } from './jobs/memoryLetter.js';
 import { startDailySms } from './jobs/dailySms.js';
 import { pathToFileURL } from 'node:url';
@@ -22,6 +23,7 @@ export function createServer() {
   const app = express();
   app.get('/health', (_req, res) => res.json({ ok: true })); // Friend adds db: true later
   app.use('/voice', voiceRouter);
+  app.use('/sms', letterCallbacks);
 
   const server = http.createServer(app);
   const wss = new WebSocketServer({ noServer: true });
